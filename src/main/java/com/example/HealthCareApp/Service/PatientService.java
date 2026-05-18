@@ -1,0 +1,64 @@
+package com.example.HealthCareApp.Service;
+
+import com.example.HealthCareApp.DTO.Patient.PatientGetDTO;
+import com.example.HealthCareApp.DTO.Patient.PatientPostDTO;
+import com.example.HealthCareApp.DTO.Patient.PatientUpdateDTO;
+import com.example.HealthCareApp.Entity.Patient;
+import com.example.HealthCareApp.Mapper.PatientMapper;
+import com.example.HealthCareApp.Repository.PatientRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PatientService {
+
+    private final PatientRepository repo;
+    private final PatientMapper mapper;
+
+    public PatientService(PatientRepository repo, PatientMapper mapper) {
+        this.repo = repo;
+        this.mapper = mapper;
+    }
+
+    public PatientGetDTO save(PatientPostDTO dto) {
+        Patient patient = mapper.toEntity(dto);
+        Patient savedPatient = repo.save(patient);
+        return mapper.toGetDTO(savedPatient);
+    }
+
+    public Page<PatientGetDTO> getAll(Pageable pageable) {
+        return repo.findAll(pageable).map(mapper::toGetDTO);
+    }
+
+    public Page<PatientGetDTO> searchByNom(String nom, Pageable pageable) {
+        return repo.findByNomContainingIgnoreCase(nom, pageable).map(mapper::toGetDTO);
+    }
+
+    public PatientGetDTO getById(int id) {
+        Patient patient = repo.findById(id).orElse(null);
+
+        if (patient == null) {
+            return null;
+        }
+
+        return mapper.toGetDTO(patient);
+    }
+
+    public PatientGetDTO update(int id, PatientUpdateDTO dto) {
+        Patient patient = repo.findById(id).orElse(null);
+
+        if (patient == null) {
+            return null;
+        }
+
+        mapper.updatePatientFromDTO(dto, patient);
+
+        Patient updatedPatient = repo.save(patient);
+        return mapper.toGetDTO(updatedPatient);
+    }
+
+    public void delete(int id) {
+        repo.deleteById(id);
+    }
+}
