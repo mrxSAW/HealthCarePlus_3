@@ -28,11 +28,11 @@ public class PatientService {
     }
 
     public Page<PatientGetDTO> getAll(Pageable pageable) {
-        return repo.findAll(pageable).map(mapper::toGetDTO);
+        return repo.findAll(pageable).map(patient -> mapper.toGetDTO(patient));
     }
 
     public Page<PatientGetDTO> searchByNom(String nom, Pageable pageable) {
-        return repo.findByNomContainingIgnoreCase(nom, pageable).map(mapper::toGetDTO);
+        return repo.findByNomContainingIgnoreCase(nom, pageable).map(patient -> mapper.toGetDTO(patient));
     }
 
     public PatientGetDTO getById(int id) {

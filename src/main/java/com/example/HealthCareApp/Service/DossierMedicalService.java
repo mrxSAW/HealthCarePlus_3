@@ -34,7 +34,8 @@ public class DossierMedicalService {
     }
 
     public Page<DossierMedicalGetDTO> getAll(Pageable pageable) {
-        return repo.findAll(pageable).map(mapper::toGetDTO);
+
+        return repo.findAll(pageable).map(dossierMedical -> mapper.toGetDTO(dossierMedical));
     }
 
     public DossierMedicalGetDTO getById(int id) {

@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -62,7 +65,9 @@ class RendezVousServiceTest {
     @Test
     void getAll() {
 
-        List<RendezVousGetDTO> list = service.getAll();
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<RendezVousGetDTO> list = service.getAll(pageable);
 
         assertNotNull(list);
     }
@@ -110,7 +115,9 @@ class RendezVousServiceTest {
 
         service.delete(saved.getId());
 
-        List<RendezVousGetDTO> list = service.getAll();
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<RendezVousGetDTO> list = service.getAll(pageable);
 
         boolean exists = false;
 
@@ -141,7 +148,9 @@ class RendezVousServiceTest {
 
         service.save(dto);
 
-        List<RendezVousGetDTO> result = service.findByPatient(patient.getId());
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<RendezVousGetDTO> result = service.findByPatient(patient.getId(), pageable);
 
         assertNotNull(result);
         assertFalse(result.isEmpty());
@@ -165,7 +174,9 @@ class RendezVousServiceTest {
 
         service.save(dto);
 
-        List<RendezVousGetDTO> result = service.findByMedcin(medcin.getId());
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<RendezVousGetDTO> result = service.findByMedcin(medcin.getId(), pageable);
 
         assertNotNull(result);
         assertFalse(result.isEmpty());

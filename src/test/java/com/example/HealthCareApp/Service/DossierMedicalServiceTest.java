@@ -1,5 +1,8 @@
 package com.example.HealthCareApp.Service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import com.example.HealthCareApp.DTO.DossierMedical.DossierMedicalGetDTO;
 import com.example.HealthCareApp.DTO.DossierMedical.DossierMedicalPostDTO;
 import com.example.HealthCareApp.DTO.DossierMedical.DossierMedicalUpdateDTO;
@@ -60,7 +63,9 @@ class DossierMedicalServiceTest {
     @Test
     void getAll() {
 
-        List<DossierMedicalGetDTO> list = service.getAll();
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<DossierMedicalGetDTO> list = service.getAll(pageable);
 
         assertNotNull(list);
     }

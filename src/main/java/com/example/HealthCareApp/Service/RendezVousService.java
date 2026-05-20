@@ -44,11 +44,21 @@ public class RendezVousService {
     }
 
     public Page<RendezVousGetDTO> getAll(Pageable pageable) {
-        return repo.findAll(pageable).map(mapper::toGetDTO);
+
+        return repo.findAll(pageable).map(rendezVous ->  mapper.toGetDTO(rendezVous));
     }
 
     public Page<RendezVousGetDTO> searchByStatut(String statut, Pageable pageable) {
-        return repo.findByStatutContainingIgnoreCase(statut, pageable).map(mapper::toGetDTO);
+        return repo.findByStatutContainingIgnoreCase(statut, pageable).map(rendezVous ->  mapper.toGetDTO(rendezVous));
+    }
+
+
+    public Page<RendezVousGetDTO> findByPatient(int patientId, Pageable pageable) {
+        return repo.findByPatientId(patientId, pageable).map(rendezVous ->  mapper.toGetDTO(rendezVous));
+    }
+
+    public Page<RendezVousGetDTO> findByMedcin(int medcinId, Pageable pageable) {
+        return repo.findByMedcinId(medcinId, pageable).map(rendezVous ->  mapper.toGetDTO(rendezVous));
     }
 
     public RendezVousGetDTO update(int id, RendezVousUpdateDTO dto) {
@@ -71,14 +81,7 @@ public class RendezVousService {
     }
 
     public void delete(int id) {
+
         repo.deleteById(id);
-    }
-
-    public Page<RendezVousGetDTO> findByPatient(int patientId, Pageable pageable) {
-        return repo.findByPatientId(patientId, pageable).map(mapper::toGetDTO);
-    }
-
-    public Page<RendezVousGetDTO> findByMedcin(int medcinId, Pageable pageable) {
-        return repo.findByMedcinId(medcinId, pageable).map(mapper::toGetDTO);
     }
 }

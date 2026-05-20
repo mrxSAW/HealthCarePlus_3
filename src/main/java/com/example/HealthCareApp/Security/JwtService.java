@@ -39,6 +39,7 @@ public class JwtService {
     }
 
     public String extractEmail(String token) {
+
         return extractAllClaims(token).getSubject();
     }
 

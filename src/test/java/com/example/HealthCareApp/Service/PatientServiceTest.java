@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -47,7 +49,9 @@ class PatientServiceTest {
     @Test
     void getAll() {
 
-        List<PatientGetDTO> list = service.getAll();
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<PatientGetDTO> list = service.getAll(pageable);
 
         assertNotNull(list);
     }

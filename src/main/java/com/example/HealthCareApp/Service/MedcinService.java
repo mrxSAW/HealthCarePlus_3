@@ -28,11 +28,12 @@ public class MedcinService {
     }
 
     public Page<MedcinGetDTO> getAll(Pageable pageable) {
-        return repo.findAll(pageable).map(mapper::toGetDTO);
+
+        return repo.findAll(pageable).map(medcin ->mapper.toGetDTO(medcin));
     }
 
     public Page<MedcinGetDTO> searchBySpecialite(String specialite, Pageable pageable) {
-        return repo.findBySpecialiteContainingIgnoreCase(specialite, pageable).map(mapper::toGetDTO);
+        return repo.findBySpecialiteContainingIgnoreCase(specialite, pageable).map(medcin ->mapper.toGetDTO(medcin));
     }
 
     public MedcinGetDTO getById(int id) {
