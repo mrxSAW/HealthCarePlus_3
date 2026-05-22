@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,26 +30,26 @@ public class PatientController {
     }
 
     @GetMapping
-    public Page<PatientGetDTO> list(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
-            @RequestParam(defaultValue = "nom") String sort,
-            @RequestParam(defaultValue = "asc") String direction) {
+    public Page<PatientGetDTO> list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "nom") String sort, @RequestParam(defaultValue = "asc") String direction) {
 
         Pageable pageable = createPageable(page, size, sort, direction);
         return service.getAll(pageable);
     }
 
     @GetMapping("/search")
-    public Page<PatientGetDTO> searchByNom(
-            @RequestParam String nom,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
-            @RequestParam(defaultValue = "nom") String sort,
-            @RequestParam(defaultValue = "asc") String direction) {
+    public Page<PatientGetDTO> searchByNom(@RequestParam String nom, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "nom") String sort, @RequestParam(defaultValue = "asc") String direction) {
 
         Pageable pageable = createPageable(page, size, sort, direction);
         return service.searchByNom(nom, pageable);
+    }
+
+
+    @GetMapping("/me")
+    public PatientGetDTO getMyProfile(Authentication authentication) {
+        String email = authentication.getName();
+        return service.getMyProfile(email);
     }
 
     @GetMapping("/{id}")

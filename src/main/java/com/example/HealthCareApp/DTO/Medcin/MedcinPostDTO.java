@@ -19,6 +19,7 @@ public class MedcinPostDTO {
     @NotBlank(message = "telephone obligatoire")
     private String telephone;
 
+    private Integer userId;
 
 
 

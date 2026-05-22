@@ -33,6 +33,14 @@ public class DossierMedicalService {
         return mapper.toGetDTO(saved);
     }
 
+
+    public DossierMedicalGetDTO getMyDossier(String email) {
+        DossierMedical dossier = repo.findByPatientUserEmail(email)
+                .orElseThrow(() -> new RuntimeException("Dossier médical introuvable pour cet utilisateur"));
+
+        return mapper.toGetDTO(dossier);
+    }
+
     public Page<DossierMedicalGetDTO> getAll(Pageable pageable) {
 
         return repo.findAll(pageable).map(dossierMedical -> mapper.toGetDTO(dossierMedical));

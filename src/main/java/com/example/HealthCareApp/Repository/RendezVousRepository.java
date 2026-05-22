@@ -20,4 +20,8 @@ public interface RendezVousRepository extends JpaRepository<RendezVous,Integer> 
     Page<RendezVous> findByMedcinId(int medcinId, Pageable pageable);
 
     Page<RendezVous> findByStatutContainingIgnoreCase(String statut, Pageable pageable);
+
+    Page<RendezVous> findByPatientUserEmail(String email, Pageable pageable);
+
+    Page<RendezVous> findByMedcinUserEmail(String email, Pageable pageable);
 }

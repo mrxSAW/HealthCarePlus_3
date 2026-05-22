@@ -26,5 +26,6 @@ public class PatientPostDTO {
     @Past
     private LocalDate dateNaissance;
 
+    private Integer userId;
 }
 

@@ -4,8 +4,11 @@ import com.example.HealthCareApp.DTO.Medcin.MedcinGetDTO;
 import com.example.HealthCareApp.DTO.Medcin.MedcinPostDTO;
 import com.example.HealthCareApp.DTO.Medcin.MedcinUpdateDTO;
 import com.example.HealthCareApp.Entity.Medcin;
+import com.example.HealthCareApp.Entity.Role;
+import com.example.HealthCareApp.Entity.User;
 import com.example.HealthCareApp.Mapper.MedcinMapper;
 import com.example.HealthCareApp.Repository.MedcinRepository;
+import com.example.HealthCareApp.Repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -14,17 +17,37 @@ import org.springframework.stereotype.Service;
 public class MedcinService {
 
     private final MedcinRepository repo;
+    private final UserRepository userRepository;
     private final MedcinMapper mapper;
 
-    public MedcinService(MedcinRepository repo, MedcinMapper mapper) {
+    public MedcinService(MedcinRepository repo,UserRepository userRepository, MedcinMapper mapper) {
         this.repo = repo;
+        this.userRepository=userRepository;
         this.mapper = mapper;
     }
 
     public MedcinGetDTO save(MedcinPostDTO dto) {
         Medcin medcin = mapper.toEntity(dto);
+
+        if(dto.getUserId() !=null) {
+            User user = userRepository.findById(dto.getUserId()).orElseThrow(()-> new RuntimeException("user introvable"));
+
+          if(user.getRole() != Role.MEDECIN) {
+              throw new RuntimeException("ce user n'est pas un medcin");
+          }
+          medcin.setUser(user);
+        }
+
         Medcin savedMedcin = repo.save(medcin);
         return mapper.toGetDTO(savedMedcin);
+    }
+
+
+    public MedcinGetDTO getMyProfile(String email) {
+        Medcin medcin = repo.findByUserEmail(email)
+                .orElseThrow(() -> new RuntimeException("Médecin introuvable pour cet utilisateur"));
+
+        return mapper.toGetDTO(medcin);
     }
 
     public Page<MedcinGetDTO> getAll(Pageable pageable) {

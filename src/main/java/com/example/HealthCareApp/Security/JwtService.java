@@ -21,6 +21,7 @@ public class JwtService {
     private long expiration;
 
     private SecretKey getKey() {
+
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 

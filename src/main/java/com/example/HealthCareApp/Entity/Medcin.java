@@ -18,6 +18,13 @@ public class Medcin {
     private String specialite;
     private String email;
     private String telephone;
+
+    @OneToOne
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
+
     @OneToMany(mappedBy = "medcin")
     private List<RendezVous> rendezVous;
+
+
 }

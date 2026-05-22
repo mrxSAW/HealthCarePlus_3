@@ -73,28 +73,32 @@ public class SecurityConfig {
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
 
+                .requestMatchers(HttpMethod.GET, "/patients/me").hasRole("PATIENT")
+                .requestMatchers(HttpMethod.GET, "/medcins/me").hasRole("MEDECIN")
+                .requestMatchers(HttpMethod.GET, "/dossiers/me").hasRole("PATIENT")
+                .requestMatchers(HttpMethod.GET, "/rendezvous/me").hasAnyRole("PATIENT", "MEDECIN", "ADMIN")
+
                 .requestMatchers("/users/**").hasRole("ADMIN")
 
                 .requestMatchers(HttpMethod.POST, "/patients/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/patients/**").hasAnyRole("ADMIN", "PATIENT")
                 .requestMatchers(HttpMethod.DELETE, "/patients/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/patients/**").hasAnyRole("ADMIN", "MEDECIN", "PATIENT")
+                .requestMatchers(HttpMethod.GET, "/patients/**").hasAnyRole("ADMIN", "MEDECIN")
 
                 .requestMatchers(HttpMethod.POST, "/medcins/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/medcins/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/medcins/**").hasAnyRole("ADMIN", "MEDECIN")
                 .requestMatchers(HttpMethod.DELETE, "/medcins/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/medcins/**").hasAnyRole("ADMIN", "MEDECIN", "PATIENT")
+                .requestMatchers(HttpMethod.GET, "/medcins/**").hasAnyRole("ADMIN", "PATIENT")
 
                 .requestMatchers(HttpMethod.POST, "/rendezvous/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/rendezvous/**").hasAnyRole("ADMIN", "MEDECIN")
                 .requestMatchers(HttpMethod.DELETE, "/rendezvous/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/rendezvous/**").hasAnyRole("ADMIN", "MEDECIN", "PATIENT")
+                .requestMatchers(HttpMethod.GET, "/rendezvous/**").hasRole("ADMIN")
 
                 .requestMatchers(HttpMethod.POST, "/dossiers/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/dossiers/**").hasAnyRole("ADMIN", "MEDECIN")
                 .requestMatchers(HttpMethod.DELETE, "/dossiers/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/dossiers/**").hasAnyRole("ADMIN", "MEDECIN", "PATIENT")
-
+                .requestMatchers(HttpMethod.GET, "/dossiers/**").hasAnyRole("ADMIN", "MEDECIN")
                 .anyRequest().authenticated()
         );
 

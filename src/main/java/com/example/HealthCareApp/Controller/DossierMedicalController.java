@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -28,12 +29,15 @@ public class DossierMedicalController {
         return service.save(dto);
     }
 
+    @GetMapping("/me")
+    public DossierMedicalGetDTO getMyDossier(Authentication authentication) {
+        String email = authentication.getName();
+        return service.getMyDossier(email);
+    }
+
     @GetMapping
-    public Page<DossierMedicalGetDTO> list(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
-            @RequestParam(defaultValue = "dateCreation") String sort,
-            @RequestParam(defaultValue = "desc") String direction) {
+    public Page<DossierMedicalGetDTO> list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "dateCreation") String sort, @RequestParam(defaultValue = "desc") String direction) {
 
         Pageable pageable = createPageable(page, size, sort, direction);
         return service.getAll(pageable);

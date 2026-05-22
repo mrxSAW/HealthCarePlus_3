@@ -43,6 +43,19 @@ public class RendezVousService {
         return mapper.toGetDTO(saved);
     }
 
+
+
+    public Page<RendezVousGetDTO> findMyPatientRendezVous(String email, Pageable pageable) {
+        return repo.findByPatientUserEmail(email, pageable)
+                .map(mapper::toGetDTO);
+    }
+
+    public Page<RendezVousGetDTO> findMyMedcinRendezVous(String email, Pageable pageable) {
+        return repo.findByMedcinUserEmail(email, pageable)
+                .map(mapper::toGetDTO);
+    }
+
+
     public Page<RendezVousGetDTO> getAll(Pageable pageable) {
 
         return repo.findAll(pageable).map(rendezVous ->  mapper.toGetDTO(rendezVous));

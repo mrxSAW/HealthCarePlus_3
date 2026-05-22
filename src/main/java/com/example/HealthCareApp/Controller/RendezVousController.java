@@ -11,6 +11,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
+import com.example.HealthCareApp.Entity.Role;
+import com.example.HealthCareApp.Repository.UserRepository;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/rendezvous")
@@ -18,9 +21,10 @@ import org.springframework.web.bind.annotation.*;
 public class RendezVousController {
 
     private final RendezVousService service;
-
-    public RendezVousController(RendezVousService service) {
+    private final UserRepository  userRepository;
+    public RendezVousController(RendezVousService service,UserRepository userRepository) {
         this.service = service;
+        this.userRepository=userRepository;
     }
 
     @PostMapping
@@ -28,23 +32,39 @@ public class RendezVousController {
         return service.save(dto);
     }
 
+
+    @GetMapping("/me")
+    public Page<RendezVousGetDTO> myRendezVous(Authentication authentication, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
+
+        String email = authentication.getName();
+
+        Pageable pageable = createPageable(page, size, "dateRendezVous", "asc");
+
+        var user = userRepository.findByEmail(email);
+
+        if (user.getRole() == Role.PATIENT) {
+            return service.findMyPatientRendezVous(email, pageable);
+        }
+
+        if (user.getRole() == Role.MEDECIN) {
+            return service.findMyMedcinRendezVous(email, pageable);
+        }
+
+        return service.getAll(pageable);
+    }
+
     @GetMapping
-    public Page<RendezVousGetDTO> list(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
-            @RequestParam(defaultValue = "dateRendezVous") String sort,
-            @RequestParam(defaultValue = "asc") String direction) {
+    public Page<RendezVousGetDTO> list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "dateRendezVous") String sort, @RequestParam(defaultValue = "asc") String direction) {
 
         Pageable pageable = createPageable(page, size, sort, direction);
         return service.getAll(pageable);
     }
 
     @GetMapping("/search")
-    public Page<RendezVousGetDTO> searchByStatut(
-            @RequestParam String statut,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
-            @RequestParam(defaultValue = "dateRendezVous") String sort,
+    public Page<RendezVousGetDTO> searchByStatut(@RequestParam String statut, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size, @RequestParam(defaultValue = "dateRendezVous") String sort,
             @RequestParam(defaultValue = "asc") String direction) {
 
         Pageable pageable = createPageable(page, size, sort, direction);
@@ -62,9 +82,7 @@ public class RendezVousController {
     }
 
     @GetMapping("/patient/{id}")
-    public Page<RendezVousGetDTO> byPatient(
-            @PathVariable int id,
-            @RequestParam(defaultValue = "0") int page,
+    public Page<RendezVousGetDTO> byPatient(@PathVariable int id, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size) {
 
         Pageable pageable = createPageable(page, size, "dateRendezVous", "asc");
@@ -72,9 +90,7 @@ public class RendezVousController {
     }
 
     @GetMapping("/medcin/{id}")
-    public Page<RendezVousGetDTO> byMedcin(
-            @PathVariable int id,
-            @RequestParam(defaultValue = "0") int page,
+    public Page<RendezVousGetDTO> byMedcin(@PathVariable int id, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size) {
 
         Pageable pageable = createPageable(page, size, "dateRendezVous", "asc");

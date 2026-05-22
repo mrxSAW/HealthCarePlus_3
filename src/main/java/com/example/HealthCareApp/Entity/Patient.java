@@ -20,6 +20,10 @@ public class Patient {
     private String telephone;
     private LocalDate dateNaissance;
 
+    @OneToOne
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
+
     @OneToOne(mappedBy = "patient" )
     private DossierMedical dossierMedical;
 
