@@ -13,6 +13,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/patients")
 @SecurityRequirement(name = "bearerAuth")
@@ -74,4 +76,30 @@ public class PatientController {
 
         return PageRequest.of(page, size, Sort.by(sortDirection, sort));
     }
+
+
+@GetMapping("/findbytel")
+public Page<PatientGetDTO> searchBytelephone(@RequestParam String tel,@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size ,@RequestParam(defaultValue = "nom") String sort,
+                                     @RequestParam(defaultValue = "asc") String diriction)
+{
+    Pageable pageable=createPageable(page,size,sort,diriction);
+    return service.searchByTelephone(tel,pageable);
 }
+
+
+@GetMapping ("/getbyldatenaissance")
+    public Page<PatientGetDTO> searchbyDateNaissance(@RequestParam LocalDate date,@RequestParam(defaultValue = "0")int page,
+                                                     @RequestParam(defaultValue = "5")int size,@RequestParam(defaultValue = "nom")String sort,
+                                                     @RequestParam(defaultValue ="asc")String direction)
+{
+     Pageable pageable= createPageable( page, size ,sort,direction);
+
+     return service.searchByBerthDay(date,pageable);
+
+
+     }
+
+}
+
+
+

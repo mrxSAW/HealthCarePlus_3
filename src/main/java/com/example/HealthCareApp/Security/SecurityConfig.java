@@ -84,7 +84,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/patients/**").hasAnyRole("ADMIN", "PATIENT")
                 .requestMatchers(HttpMethod.DELETE, "/patients/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/patients/**").hasAnyRole("ADMIN", "MEDECIN")
-
+                .requestMatchers(HttpMethod.GET,"/patients/findbytel").hasAnyRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/medcins/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/medcins/**").hasAnyRole("ADMIN", "MEDECIN")
                 .requestMatchers(HttpMethod.DELETE, "/medcins/**").hasRole("ADMIN")
@@ -99,7 +99,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/dossiers/**").hasAnyRole("ADMIN", "MEDECIN")
                 .requestMatchers(HttpMethod.DELETE, "/dossiers/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/dossiers/**").hasAnyRole("ADMIN", "MEDECIN")
-                .anyRequest().authenticated()
+
+                .requestMatchers(HttpMethod.GET,    "/api/download/**").hasAnyRole("ADMIN","MEDECIN","PATIENT")
+
+
+                 .anyRequest().authenticated()
         );
 
         http.authenticationProvider(authenticationProvider());

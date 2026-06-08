@@ -9,9 +9,13 @@ import com.example.HealthCareApp.Entity.User;
 import com.example.HealthCareApp.Mapper.PatientMapper;
 import com.example.HealthCareApp.Repository.PatientRepository;
 import com.example.HealthCareApp.Repository.UserRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 
 @Service
 public class PatientService {
@@ -26,6 +30,7 @@ public class PatientService {
         this.mapper = mapper;
     }
 
+    @CacheEvict(value = {"patients","patient"}, allEntries = true)
     public PatientGetDTO save(PatientPostDTO dto) {
         Patient patient = mapper.toEntity(dto);
         if(dto.getUserId()!=null){
@@ -51,6 +56,7 @@ public class PatientService {
         return mapper.toGetDTO(patient);
     }
 
+@Cacheable(value="patients" , key=" #pageable.pageNumber + '-' + #pageable.pageSize + '-' + #pageable.sort")
     public Page<PatientGetDTO> getAll(Pageable pageable) {
         return repo.findAll(pageable).map(patient -> mapper.toGetDTO(patient));
     }
@@ -60,7 +66,7 @@ public class PatientService {
     }
 
 
-
+   @Cacheable(value = "patient",key="#id")
     public PatientGetDTO getById(int id) {
         Patient patient = repo.findById(id).orElse(null);
 
@@ -71,6 +77,7 @@ public class PatientService {
         return mapper.toGetDTO(patient);
     }
 
+    @CacheEvict(value = {"patients", "patient"}, allEntries = true)
     public PatientGetDTO update(int id, PatientUpdateDTO dto) {
         Patient patient = repo.findById(id).orElse(null);
 
@@ -84,7 +91,21 @@ public class PatientService {
         return mapper.toGetDTO(updatedPatient);
     }
 
+    @CacheEvict(value = {"patients", "patient"}, allEntries = true)
     public void delete(int id) {
         repo.deleteById(id);
+    }
+
+
+
+ public Page<PatientGetDTO> searchByBerthDay(LocalDate date , Pageable pageable){
+
+        return repo.findPatientByDateNaissance(date,pageable);
+ }
+
+
+    public Page<PatientGetDTO> searchByTelephone(String tel, Pageable pageable) {
+
+        return repo.findPatientByTelephone(tel,pageable);
     }
 }

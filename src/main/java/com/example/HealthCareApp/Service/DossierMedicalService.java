@@ -10,6 +10,8 @@ import com.example.HealthCareApp.Repository.DossierMedicalRepository;
 import com.example.HealthCareApp.Repository.PatientRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,10 @@ public class DossierMedicalService {
     private final PatientRepository patientRepo;
     private final DossierMedicalMapper mapper;
 
+    @CacheEvict(
+            value = {"dossiersMedicaux", "dossierMedical", "dossierMedicalPatient"},
+            allEntries = true
+    )
     public DossierMedicalGetDTO save(DossierMedicalPostDTO dto) {
         DossierMedical dossier = mapper.toEntity(dto);
 
@@ -33,7 +39,7 @@ public class DossierMedicalService {
         return mapper.toGetDTO(saved);
     }
 
-
+    @Cacheable(value = "dossierMedicalPatient", key = "#email")
     public DossierMedicalGetDTO getMyDossier(String email) {
         DossierMedical dossier = repo.findByPatientUserEmail(email)
                 .orElseThrow(() -> new RuntimeException("Dossier médical introuvable pour cet utilisateur"));
@@ -41,11 +47,12 @@ public class DossierMedicalService {
         return mapper.toGetDTO(dossier);
     }
 
+    @Cacheable(value = "dossiersMedicaux", key = "#pageable.pageNumber + '-' + #pageable.pageSize + '-' + #pageable.sort")
     public Page<DossierMedicalGetDTO> getAll(Pageable pageable) {
-
         return repo.findAll(pageable).map(dossierMedical -> mapper.toGetDTO(dossierMedical));
     }
 
+    @Cacheable(value = "dossierMedical", key = "#id")
     public DossierMedicalGetDTO getById(int id) {
         DossierMedical dossier = repo.findById(id).orElse(null);
 
@@ -56,6 +63,7 @@ public class DossierMedicalService {
         return mapper.toGetDTO(dossier);
     }
 
+    @CacheEvict(value = {"dossiersMedicaux", "dossierMedical", "dossierMedicalPatient"}, allEntries = true)
     public DossierMedicalGetDTO update(int id, DossierMedicalUpdateDTO dto) {
         DossierMedical dossier = repo.findById(id).orElse(null);
 
@@ -69,6 +77,10 @@ public class DossierMedicalService {
         return mapper.toGetDTO(updated);
     }
 
+    @CacheEvict(
+            value = {"dossiersMedicaux", "dossierMedical", "dossierMedicalPatient"},
+            allEntries = true
+    )
     public void delete(int id) {
         DossierMedical dossier = repo.findById(id).orElse(null);
 
